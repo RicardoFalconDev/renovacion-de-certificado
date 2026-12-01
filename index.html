@@ -83,6 +83,12 @@
   .ct-title p { font-weight: 700; font-size: 16px; line-height: 24px; color: var(--gray-main); }
   .switch-tab { display: flex; align-items: center; gap: 8px; padding: 4px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--stroke); border-radius: 12px; }
   .tab-item { display: flex; align-items: center; justify-content: center; padding: 8px 12px; border-radius: 24px; font-family: 'Inter', sans-serif; font-weight: 500; font-size: 12px; line-height: 1.5; letter-spacing: -.24px; color: var(--text-subtle); white-space: nowrap; }
+  [hidden] { display: none !important; }
+  .tab-item { cursor: pointer; user-select: none; }
+  .tab-item.has-new::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); margin-left: 6px; }
+  .tab-empty { min-height: 161px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; border-radius: 16px; background: #fafafa; box-shadow: inset 0 0 0 1px var(--lkt-gray-100); padding: 16px; }
+  .tab-empty b { font-weight: 600; font-size: 14px; line-height: 20px; color: var(--gray-900); letter-spacing: .1px; }
+  .tab-empty span { font-size: 12px; line-height: 16px; color: var(--gray-help); letter-spacing: .1px; }
   .tab-item.active { background: #fff; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--stroke), 0 1px 2px rgba(12,12,13,.05); color: var(--text-default); }
 
   .certs { display: flex; gap: 12px; align-items: flex-start; }
@@ -246,7 +252,7 @@
   .instr-icon-wrap { width: 36px; height: 36px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
   .instr-icon-wrap .icon { font-size: 20px; color: #575768; font-variation-settings: 'FILL' 0, 'wght' 300; }
   .instr-text { font-weight: 400; font-size: 13px; line-height: 18px; color: #575768; letter-spacing: .1px; }
-  .success-card-sm { background: #fff; border: 1px solid #f2f2f8; border-radius: 16px; width: 320px; padding: 16px; display: flex; align-items: flex-start; gap: 12px; }
+  .success-card-sm { background: #fff; border: 1px solid #f2f2f8; border-radius: 16px; width: 320px; padding: 16px; display: flex; align-items: center; justify-content: center; gap: 12px; }
   .success-icon-wrap { width: 40px; height: 40px; flex-shrink: 0; background: #f1fff8; border: 1px solid #ace1c6; border-radius: 16px; display: flex; align-items: center; justify-content: center; }
   .success-icon-wrap .icon { font-size: 20px; color: #108F50; font-variation-settings: 'FILL' 0, 'wght' 400; }
   .success-text { font-weight: 400; font-size: 14px; line-height: 20px; color: #3b3a45; letter-spacing: .1px; }
@@ -340,14 +346,15 @@
           <div class="ct-head">
             <div class="ct-title"><img src="assets/svg/title-certificados.svg" alt="" /><p>Mis certificados</p></div>
             <div class="switch-tab">
-              <div class="tab-item active">Vigentes</div>
-              <div class="tab-item">Revocados</div>
-              <div class="tab-item">Expirados</div>
-              <div class="tab-item">Rechazados</div>
+              <div class="tab-item active" role="tab" tabindex="0" data-tab="vigentes">Vigentes</div>
+              <div class="tab-item" role="tab" tabindex="0" data-tab="renovados" id="tabRenovados">Renovados</div>
+              <div class="tab-item" role="tab" tabindex="0" data-tab="revocados">Revocados</div>
+              <div class="tab-item" role="tab" tabindex="0" data-tab="expirados">Expirados</div>
+              <div class="tab-item" role="tab" tabindex="0" data-tab="rechazados">Rechazados</div>
             </div>
           </div>
 
-          <div class="certs">
+          <div class="certs" id="panel-vigentes">
             <div class="cert-wrap">
               <div class="cert">
                 <div class="cert-top">
@@ -385,6 +392,29 @@
                 </div>
               </div>
             </div>
+          </div>
+
+          <div class="certs" id="panel-renovados" hidden>
+            <div class="cert-wrap">
+              <div class="cert">
+                <div class="cert-top">
+                  <div class="pill fisica">Persona Física</div>
+                </div>
+                <hr />
+                <div class="cert-rows">
+                  <div class="cert-row"><span>Nombre</span><span>María Perez</span></div>
+                  <div class="cert-row"><span>CUIL</span><span>78-6545454545-8</span></div>
+                  <div class="cert-row"><span>Nro de serie</span><span>3244geghth67787</span></div>
+                  <div class="cert-row"><span>Fecha de Vencimiento</span><span style="width:92px">06/11/2026</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="cert-wrap"></div>
+          </div>
+
+          <div class="tab-empty" id="panel-empty" hidden>
+            <b id="emptyTitle"></b>
+            <span id="emptySub"></span>
           </div>
         </div>
 
@@ -603,7 +633,7 @@
           <div class="lt-row"><span class="lt-label">Correo</span><span class="lt-value">Elena@odinds.com</span></div>
           <div class="lt-row"><span class="lt-label">N° de solicitud</span><span class="lt-value">10000555</span></div>
           <div class="lt-row"><span class="lt-label">Fecha de vencimiento</span><span class="lt-value">03-11-2027</span></div>
-          <div class="lt-row"><span class="lt-label">N° de serie</span><span class="lt-value">3244geghth67787</span></div>
+          <div class="lt-row"><span class="lt-label">N° de serie</span><span class="lt-value" id="newSerie">5821gkrth90412</span></div>
           <div class="lt-row"><span class="lt-label">Almacenamiento</span><span class="lt-value">Nube</span></div>
           <div class="lt-row"><span class="lt-label">Autoridad (CA)</span><span class="lt-value">AC2-Lakaut</span></div>
           <div class="lt-row"><span class="lt-label">Pin de revocación</span><span class="lt-value">3244geghth67787hhyh63244geg</span></div>
@@ -658,6 +688,42 @@
     e.stopPropagation();
     if (b.dataset.action === 'renew') go('renew'); else closeMenus();
   }));
+
+
+  // ── Pestañas de Mis certificados ──
+  let renewed = false;
+  const NEW_SERIE = '5821gkrth90412', NEW_VENCE = '03/11/2027';
+  const EMPTY = {
+    renovados:  ['Todavía no renovaste certificados', 'Cuando renueves uno, lo vas a ver acá.'],
+    revocados:  ['No hay certificados revocados', 'Los certificados que revoques van a aparecer acá.'],
+    expirados:  ['No hay certificados expirados', 'Los certificados vencidos van a aparecer acá.'],
+    rechazados: ['No hay certificados rechazados', 'Las solicitudes rechazadas van a aparecer acá.']
+  };
+  function setTab(name) {
+    document.querySelectorAll('.tab-item').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+    const hasRenewed = name === 'renovados' && renewed;
+    document.getElementById('panel-vigentes').hidden = name !== 'vigentes';
+    document.getElementById('panel-renovados').hidden = !hasRenewed;
+    const empty = name !== 'vigentes' && !hasRenewed;
+    document.getElementById('panel-empty').hidden = !empty;
+    if (empty) {
+      document.getElementById('emptyTitle').textContent = EMPTY[name][0];
+      document.getElementById('emptySub').textContent = EMPTY[name][1];
+    }
+    if (name === 'renovados') document.getElementById('tabRenovados').classList.remove('has-new');
+    closeMenus();
+  }
+  document.querySelectorAll('.tab-item').forEach(t => {
+    t.addEventListener('click', () => setTab(t.dataset.tab));
+    t.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setTab(t.dataset.tab); } });
+  });
+  function applyRenewed() {          // el certificado de Persona Física pasa a Renovados y en Vigentes queda el nuevo
+    renewed = true;
+    const rows = document.querySelectorAll('#panel-vigentes .cert-wrap')[0].querySelectorAll('.cert-row');
+    rows[2].lastElementChild.textContent = NEW_SERIE;
+    rows[3].lastElementChild.textContent = NEW_VENCE;
+    document.getElementById('tabRenovados').classList.add('has-new');
+  }
 
   // ── Checkbox de términos: habilita / deshabilita Continuar ──
   const terms = document.getElementById('terms');
@@ -771,7 +837,9 @@
     initCamera();
   }
   function finishFlow() {             // Ir a Mis certificados desde el certificado renovado
+    applyRenewed();
     go('certs');
+    setTab('vigentes');
   }
 
   function tomarFoto() {
