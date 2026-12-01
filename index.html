@@ -445,14 +445,14 @@
                 </div>
               </div>
 
-              <div class="checkbox checked" id="terms" role="checkbox" aria-checked="true" tabindex="0">
+              <div class="checkbox" id="terms" role="checkbox" aria-checked="false" tabindex="0">
                 <div class="cb-box"><div class="in"><img src="assets/svg/check.svg" alt="" /></div></div>
                 <p class="cb-label">Confirmo que he leído, comprendido y acepto los <a href="#" onclick="event.stopPropagation(); return false;">términos y condiciones del acuerdo con suscriptores </a></p>
               </div>
             </div>
 
             <div class="btns">
-              <button class="btn-lg primary" id="btnContinuar">Continuar</button>
+              <button class="btn-lg primary" id="btnContinuar" disabled>Continuar</button>
               <button class="btn-lg secondary" onclick="go('certs')">Volver a Mis Certificados</button>
             </div>
           </div>
@@ -625,6 +625,7 @@
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById('screen-' + name).classList.add('active');
     if (name !== 'flow' && typeof resetFlow === 'function') resetFlow();
+    if (name === 'renew') setTerms(false);
     closeMenus();
     window.scrollTo(0, 0);
   }
@@ -661,11 +662,12 @@
   // ── Checkbox de términos: habilita / deshabilita Continuar ──
   const terms = document.getElementById('terms');
   const btnContinuar = document.getElementById('btnContinuar');
-  function toggleTerms() {
-    const on = terms.classList.toggle('checked');
+  function setTerms(on) {
+    terms.classList.toggle('checked', on);
     terms.setAttribute('aria-checked', on);
     btnContinuar.disabled = !on;
   }
+  function toggleTerms() { setTerms(!terms.classList.contains('checked')); }
   terms.addEventListener('click', toggleTerms);
   terms.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleTerms(); } });
 
