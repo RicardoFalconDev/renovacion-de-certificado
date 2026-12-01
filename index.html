@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Renovación de certificado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Open+Sans:wght@400;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet" />
+<style>
+  /* Valores tomados 1:1 de Figma (Exploraciones · Section 1) */
+  :root {
+    --brand: #2a39d0;
+    --blue-50: #edf4ff;
+    --gray-900: #3b3a45;     /* texto Open Sans principal en cards/menú */
+    --gray-main: #333;       /* sidebar / títulos de card */
+    --gray-800: #454545;
+    --gray-help: #575768;
+    --text-default: #0b0c0e;
+    --text-subtle: #495057;
+    --text-subtle-light: #6c757d;
+    --stroke: #dee2e6;
+    --lkt-gray-100: #e7e7e7;
+    --surface: #f8f9fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: 'Open Sans', sans-serif; background: var(--surface); -webkit-font-smoothing: antialiased; }
+  button { font-family: inherit; cursor: pointer; border: 0; background: none; color: inherit; text-align: inherit; }
+  img { display: block; }
+  .inter { font-family: 'Inter', sans-serif; }
+
+  /* ── Frame Dashboard ── */
+  .dashboard { position: relative; display: flex; min-height: 100vh; background: var(--surface); }
+
+  /* Sidebar */
+  .sidebar { width: 240px; flex-shrink: 0; display: flex; flex-direction: column; align-self: stretch; }
+  .sb-header { height: 80px; padding: 16px 24px 8px; background: #fff; border-bottom: 1px solid var(--stroke); border-right: 1px solid var(--stroke); display: flex; align-items: center; }
+  .sb-header .box { flex: 1; min-width: 0; background: #fff; padding: 12px 16px; border-radius: 8px; display: flex; flex-direction: column; justify-content: center; }
+  .logo { position: relative; width: 45.867px; height: 32px; overflow: hidden; flex-shrink: 0; }
+  .logo img { position: absolute; display: block; max-width: none; }
+  .logo .l1 { inset: 0 0 35.64% 0; width: 100%; height: 64.36%; }
+  .logo .l2 { left: 0; right: 83.3%; top: 80.22%; bottom: 0; width: 16.7%; height: 19.78%; }
+  .logo .l3 { left: 0; right: 1.27%; top: 0; bottom: 3.39%; width: 98.73%; height: 96.61%; }
+  .sb-content { flex: 1; background: #fff; border-right: 1px solid var(--stroke); padding: 24px; display: flex; flex-direction: column; align-items: center; }
+  .sb-list { width: 192px; display: flex; flex-direction: column; gap: 4px; }
+  .menu-item { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 8px; background: #fff; width: 100%; }
+  .menu-item img { width: 24px; height: 24px; flex-shrink: 0; }
+  .menu-item span { flex: 1; min-width: 0; font-size: 14px; line-height: 20px; letter-spacing: .1px; color: var(--gray-main); font-weight: 400; }
+  .menu-item:hover { background: #f5f6f8; }
+  .menu-item.active, .menu-item.active:hover { background: var(--blue-50); }
+  .menu-item.active span { color: var(--brand); font-weight: 600; }
+
+  /* Columna de contenido */
+  .content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .header-app { height: 80px; padding: 16px 24px; background: #fff; border-bottom: 1px solid var(--stroke); display: flex; justify-content: flex-end; align-items: center; }
+  .nav-bar { display: flex; align-items: center; gap: 20px; }
+  .btn-bell { position: relative; padding: 12px; border-radius: 8px; background: #fff; display: flex; }
+  .btn-bell img { width: 24px; height: 24px; }
+  .badge { position: absolute; left: 27px; top: 25px; width: 8px; height: 8px; border-radius: 9999px; background: #d74141; border: 1px solid #fff; }
+  .divider-v { width: 0; height: 38.5px; position: relative; flex-shrink: 0; }
+  .divider-v img { position: absolute; top: 0; bottom: 0; left: -0.5px; right: -0.5px; width: 1px; height: 100%; max-width: none; }
+  .user { display: flex; align-items: center; gap: 12px; }
+  .user-in { display: flex; align-items: center; gap: 8px; }
+  .avatar { width: 32px; height: 32px; border-radius: 9999px; overflow: hidden; position: relative; flex-shrink: 0; }
+  .avatar::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--stroke); }
+  .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .user-txt { display: flex; flex-direction: column; white-space: nowrap; font-family: 'Inter', sans-serif; }
+  .user-name { font-size: 14px; font-weight: 600; line-height: 1.5; letter-spacing: -.28px; color: var(--text-default); }
+  .user-mail { font-size: 12px; font-weight: 400; line-height: 1.5; letter-spacing: -.24px; color: var(--text-subtle-light); }
+  .caret-btn { display: flex; padding: 4px; box-shadow: inset 0 0 0 1px var(--stroke); border-radius: 24px; background: #fff; }
+  .caret-btn img { width: 14px; height: 14px; }
+
+  .screen { display: none; flex: 1; }
+  .screen.active { display: block; }
+
+  /* ── PANTALLA 1 · Mis certificados ── */
+  .feed { background: var(--surface); padding: 24px; display: flex; gap: 24px; align-items: flex-start; }
+  .card-table { flex: 1; min-width: 0; background: #fff; box-shadow: inset 0 0 0 1px var(--lkt-gray-100); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 24px; }
+  .ct-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .ct-title { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 24px; }
+  .ct-title img { width: 24px; height: 24px; }
+  .ct-title p { font-weight: 700; font-size: 16px; line-height: 24px; color: var(--gray-main); }
+  .switch-tab { display: flex; align-items: center; gap: 8px; padding: 4px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--stroke); border-radius: 12px; }
+  .tab-item { display: flex; align-items: center; justify-content: center; padding: 8px 12px; border-radius: 24px; font-family: 'Inter', sans-serif; font-weight: 500; font-size: 12px; line-height: 1.5; letter-spacing: -.24px; color: var(--text-subtle); white-space: nowrap; }
+  .tab-item.active { background: #fff; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--stroke), 0 1px 2px rgba(12,12,13,.05); color: var(--text-default); }
+
+  .certs { display: flex; gap: 12px; align-items: flex-start; }
+  .cert-wrap { flex: 1; min-width: 0; display: flex; align-self: stretch; }
+  .cert { flex: 1; min-width: 0; box-shadow: inset 0 0 0 1px var(--lkt-gray-100); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; overflow: visible; }
+  .cert-top { display: flex; align-items: center; justify-content: space-between; }
+  .pill { display: flex; padding: 4px 8px; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--b); font-family: 'Inter', sans-serif; font-weight: 500; font-size: 12px; line-height: 16px; letter-spacing: .1px; white-space: nowrap; font-feature-settings: "lnum" 1, "tnum" 1; }
+  .pill.fisica { background: #c3daff; --b: #9fc0ff; color: #3a4ef1; }
+  .pill.juridica { background: #d9d8fc; --b: #9c90f5; color: #5930d1; }
+  .kebab-wrap { position: relative; display: flex; }
+  .kebab { display: flex; padding: 8px; background: #fff; box-shadow: inset 0 0 0 1px #e1e1eb; border-radius: 8px; }
+  .kebab:hover, .kebab.open { background: #f5f5f7; }
+  .kebab .rot { width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; }
+  .kebab img { width: 16px; height: 16px; transform: rotate(-90deg) scaleY(-1); }
+  .cert hr { border: 0; height: 1px; background: var(--lkt-gray-100); opacity: .5; width: 100%; }
+  .cert-rows { display: flex; flex-direction: column; gap: 4px; width: 100%; font-size: 12px; line-height: 16px; letter-spacing: .1px; color: var(--gray-800); font-weight: 400; }
+  .cert-row { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+  .cert-row span:first-child { white-space: nowrap; }
+  .cert-row span:last-child { text-align: right; }
+
+  /* Menú de 3 puntos — posición relativa al botón, igual que en Figma (derecha +12, abajo +19) */
+  .menu { display: none; position: absolute; top: calc(100% + 5px); right: -10px; z-index: 30; width: 312px; background: #fff; border-radius: 16px; overflow: hidden;
+    box-shadow: inset 0 0 0 1px #f2f2f8, 0 119px 33px rgba(72,70,82,0), 0 76px 31px rgba(72,70,82,.01), 0 43px 26px rgba(72,70,82,.04), 0 19px 19px rgba(72,70,82,.07), 0 5px 10px rgba(72,70,82,.08), 0 0 0 rgba(72,70,82,.08); }
+  .menu.open { display: block; }
+  .menu-opt { width: 100%; display: flex; align-items: center; gap: 16px; padding: 16px; background: #fff; }
+  .menu-opt:hover { background: #fafaff; }
+  .menu-opt .av { width: 40px; height: 40px; border-radius: 16px; background: #f9f8ff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .menu-opt .av img { width: 24px; height: 24px; }
+  .menu-opt p { flex: 1; font-size: 14px; line-height: 20px; letter-spacing: .1px; color: var(--gray-900); font-weight: 400; }
+
+  /* Columna derecha */
+  .side { display: flex; flex-direction: column; gap: 24px; justify-content: center; flex-shrink: 0; width: 330px; }
+  .widget { width: 330px; background: #fff; box-shadow: inset 0 0 0 1px var(--lkt-gray-100); border-radius: 12px; padding: 16px; overflow: hidden; }
+  .widget-in { display: flex; flex-direction: column; gap: 10px; }
+  .w-container { padding: 16px 12px; display: flex; flex-direction: column; gap: 16px; }
+  .w-row { display: flex; gap: 16px; align-items: flex-start; }
+  .w-icon { background: #eeeffe; border-radius: 5.217px; padding: 6.522px 10.435px 10.435px 6.522px; display: flex; flex-direction: column; flex-shrink: 0; }
+  .w-icon.tall { height: 60px; align-items: center; justify-content: center; }
+  .jur { position: relative; width: 40.448px; height: 43.043px; flex-shrink: 0; }
+  .jur > * { position: absolute; max-width: none; }
+  .jur .rect { inset: 0 13.94% 17.08% 17.07%; }
+  .jur .rect img, .jur .cf img, .jur .cs img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+  .jur .bar { background: #fff; border-radius: 3.933px; left: 27.77%; right: 24.1%; }
+  .jur .b1 { top: 8.55%; bottom: 86.93%; } .jur .b2 { top: 20.61%; bottom: 74.87%; } .jur .b3 { top: 32.67%; bottom: 62.81%; }
+  .jur .b4 { top: 44.73%; bottom: 50.74%; } .jur .b5 { top: 56.8%; bottom: 38.68%; }
+  .jur .cf, .jur .cs { inset: 23.58% 0.12% 0 -0.04%; }
+  .ind { position: relative; width: 40px; height: 34.658px; flex-shrink: 0; }
+  .ind img { position: absolute; inset: -0.01% 0 0.01% 0; width: 100%; height: 100%; max-width: none; }
+  .w-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+  .w-title { font-weight: 700; font-size: 16px; line-height: 24px; color: var(--text-default); }
+  .w-desc { font-size: 12px; line-height: 16px; letter-spacing: .1px; color: var(--text-subtle); font-weight: 400; }
+  .btn-brand { height: 36px; width: 100%; border-radius: 20px; background: var(--brand); color: #fff; display: flex; align-items: center; justify-content: center; padding: 12px 16px; font-family: 'Inter', sans-serif; font-weight: 500; font-size: 14px; line-height: 18px; font-feature-settings: "lnum" 1, "tnum" 1; white-space: nowrap; }
+  .btn-brand:hover { background: #2230b8; }
+
+  /* ── PANTALLA 2 · Renovar certificado ── */
+  .feed2 { background: var(--surface); padding: 24px; display: flex; justify-content: center; align-items: flex-start; min-height: calc(100vh - 81px); }
+  .feed2 .col { width: 705px; max-width: 100%; display: flex; }
+  .card-metrics { flex: none; width: 100%; height: 703px; background: #fff; box-shadow: inset 0 0 0 1px var(--stroke); border-radius: 12px; padding: 52px 24px 32px; display: flex; flex-direction: column; gap: 32px; align-items: center; justify-content: center; overflow: hidden; }
+  .contenido { width: 484px; max-width: 100%; display: flex; flex-direction: column; gap: 52px; align-items: center; }
+  .grp { width: 100%; display: flex; flex-direction: column; gap: 24px; }
+  .grp-top { display: flex; flex-direction: column; gap: 24px; align-items: center; width: 100%; }
+  .ill { width: 100px; height: 82px; flex-shrink: 0; }
+  .title-content { display: flex; flex-direction: column; gap: 4px; text-align: center; width: 100%; }
+  .tc-title { font-weight: 600; font-size: 24px; line-height: 32px; color: var(--gray-900); }
+  .tc-desc { font-weight: 400; font-size: 14px; line-height: 20px; letter-spacing: .1px; color: var(--gray-help); }
+  .need { display: flex; flex-direction: column; gap: 16px; width: 100%; }
+  .li { display: flex; gap: 16px; align-items: center; width: 100%; }
+  .li .av { width: 40px; height: 40px; border-radius: 16px; background: #f5f6fe; border: 1px solid #bfdbfe; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .li .av img { width: 24px; height: 24px; }
+  .li p { flex: 1; font-family: 'Inter', sans-serif; font-weight: 400; font-size: 14px; line-height: 20px; letter-spacing: .1px; color: var(--gray-900); font-feature-settings: "lnum" 1, "tnum" 1; }
+
+  .checkbox { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; width: 100%; border-radius: 8px; cursor: pointer; }
+  .cb-box { position: relative; width: 24px; height: 24px; flex-shrink: 0; }
+  .cb-box .in { position: absolute; left: 2px; top: 2px; width: 20px; height: 20px; border-radius: 4px; padding: 2px; display: flex; align-items: center; justify-content: center; background: transparent; border: 2px solid #8b8b99; transition: background .12s, border-color .12s; }
+  .cb-box .in img { width: 16px; height: 16px; opacity: 0; }
+  .checkbox.checked .cb-box .in { background: var(--brand); border-color: var(--brand); padding: 2px; }
+  .checkbox.checked .cb-box .in img { opacity: 1; }
+  .cb-label { flex: 1; min-width: 0; font-family: 'Inter', sans-serif; font-weight: 400; font-size: 16px; line-height: 24px; color: var(--gray-900); font-feature-settings: "lnum" 1, "tnum" 1; }
+  .cb-label a { font-weight: 600; text-decoration: underline; text-decoration-skip-ink: none; color: inherit; }
+
+  .btns { width: 256px; display: flex; flex-direction: column; gap: 8px; }
+  .btn-lg { height: 48px; width: 100%; border-radius: 20px; display: flex; align-items: center; justify-content: center; padding: 12px 16px; font-weight: 600; font-size: 16px; line-height: 24px; white-space: nowrap; transition: background .12s; }
+  .btn-lg.primary { background: var(--brand); color: #fff; }
+  .btn-lg.primary:hover { background: #2230b8; }
+  .btn-lg.primary:disabled { background: #e1e1e6; color: #939393; cursor: not-allowed; }
+  .btn-lg.secondary { background: #fff; border: 1px solid #e1e1e6; color: #494949; }
+  .btn-lg.secondary:hover { background: #f5f5f7; }
+
+
+  /* ══════════ VENTANA DEL FLUJO · Validación de identidad ══════════
+     Estilos tomados de biometria.html / validando-identidad.html / validacion-exitosa.html */
+  .fw-step .icon { font-family: 'Material Symbols Outlined'; font-weight: normal; font-style: normal; font-size: 24px; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; user-select: none; }
+  .flow-col { width: 705px; max-width: 100%; }
+  .fw-step { display: none; }
+  .fw-step.active { display: block; }
+
+
+  /* Clave de firma (clave-firma.html del prototipo original) */
+  .clave-card { width: 705px; min-height: 703px; background: #fff; border: 1px solid #dee2e6; border-radius: 12px; padding: 32px 24px; display: flex; flex-direction: column; gap: 24px; }
+  .cl-title-section { display: flex; flex-direction: column; gap: 8px; }
+  .cl-title { font-weight: 600; font-size: 20px; line-height: 28px; color: #0b0c0e; }
+  .cl-subtitle { font-weight: 400; font-size: 14px; line-height: 20px; color: #6c757d; letter-spacing: .1px; font-feature-settings: "lnum" 1, "tnum" 1; }
+  .cl-subtitle strong { font-weight: 700; }
+  .warning-banner { background: #fffbeb; border-radius: 12px; padding: 10px; display: flex; gap: 10px; align-items: flex-start; }
+  .warning-icon { font-size: 20px !important; color: #d97706; flex-shrink: 0; font-variation-settings: 'FILL' 1; line-height: 1; margin-top: 1px; }
+  .warning-text { font-family: 'Open Sans', sans-serif; font-size: 13px; line-height: 20px; color: #575768; }
+  .warning-text strong { font-weight: 700; }
+  .form-fields { display: flex; flex-direction: column; gap: 32px; }
+  .field-group { display: flex; flex-direction: column; gap: 8px; }
+  .field-label { font-family: 'Open Sans', sans-serif; font-weight: 700; font-size: 14px; line-height: 20px; letter-spacing: .1px; color: #3b3a45; }
+  .pass-input-wrap { height: 48px; border: 1.5px solid #e1e1eb; border-radius: 8px; display: flex; align-items: center; padding: 0 14px; gap: 8px; background: #fff; transition: border-color .15s; }
+  .pass-input-wrap:focus-within { border-color: #2A39D0; }
+  .pass-input-wrap.error, .pass-input-wrap.error:focus-within { border-color: #bc251d; }
+  .pass-input-wrap input { flex: 1; min-width: 0; height: 100%; font-family: 'Open Sans', sans-serif; font-weight: 400; font-size: 16px; line-height: 24px; color: #3b3a45; border: none; outline: none; background: transparent; }
+  .pass-input-wrap input::placeholder { color: #898999; }
+  .eye-btn { display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: none; border: none; color: #aaa; cursor: pointer; padding: 0; margin-right: -4px; }
+  .eye-btn .icon { font-size: 20px; }
+  .field-helper { font-size: 14px; line-height: 20px; color: #6c757d; letter-spacing: .1px; font-feature-settings: "lnum" 1, "tnum" 1; }
+  .pw-reqs { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+  .pw-req { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #6c757d; }
+  .pw-req img { width: 20px; height: 20px; flex-shrink: 0; }
+  .field-error { display: none; align-items: center; gap: 6px; font-family: 'Inter', sans-serif; font-size: 12px; line-height: 18px; color: #bc251d; }
+  .field-error.visible { display: flex; }
+  .field-error .icon { font-size: 16px; font-variation-settings: 'FILL' 1; flex-shrink: 0; }
+  .field-success { display: none; align-items: center; gap: 6px; font-family: 'Open Sans', sans-serif; font-size: 12px; line-height: 18px; color: #3f860a; }
+  .field-success.visible { display: flex; }
+  .field-success img { width: 20px; height: 20px; flex-shrink: 0; }
+  .btn-wrap { display: flex; justify-content: center; }
+  .btn-generar { width: 256px; }
+  .fw-btn-primary:disabled { background: #e1e1e6; cursor: not-allowed; opacity: 1; }
+  .fw-btn-primary:disabled span { color: #939393; }
+
+
+  /* Certificado listo (certificado-listo.html del prototipo original) */
+  .lt-card { width: 705px; height: 703px; background: #fff; border: 1px solid #dee2e6; border-radius: 12px; padding: 32px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 32px; }
+  .lt-content { display: flex; flex-direction: column; align-items: center; gap: 24px; width: 484px; max-width: 100%; }
+  .lt-icon { width: 60px; height: 60px; object-fit: contain; flex-shrink: 0; }
+  .lt-title-block { display: flex; flex-direction: column; gap: 4px; text-align: center; width: 100%; }
+  .lt-title { font-family: 'Open Sans', sans-serif; font-weight: 600; font-size: 24px; line-height: 32px; color: #3b3a45; }
+  .lt-subtitle { font-family: 'Open Sans', sans-serif; font-weight: 400; font-size: 14px; line-height: 20px; color: #575768; letter-spacing: .1px; }
+  .lt-details { width: 484px; max-width: 100%; background: #fff; border: 1px solid #dee2e6; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 8px; }
+  .lt-row { display: flex; gap: 10px; align-items: flex-start; font-family: 'Open Sans', sans-serif; font-size: 14px; line-height: 1.5; color: #000; }
+  .lt-label { font-weight: 600; flex-shrink: 0; min-width: 150px; }
+  .lt-value { flex: 1; font-weight: 400; text-align: right; word-break: break-all; }
+  .btn-finalizar { width: 256px; }
+
+  /* Biometría */
+  .bio-card { width: 705px; height: 703px; background: #fff; border: 1px solid #dee2e6; border-radius: 12px; padding: 32px 24px; display: flex; flex-direction: column; gap: 24px; }
+  .bio-title { font-weight: 500; font-size: 20px; line-height: 28px; color: #0b0c0e; margin: 0 0 4px; }
+  .bio-subtitle { font-weight: 400; font-size: 14px; line-height: 20px; color: #575768; letter-spacing: .1px; margin: 0; }
+  .camera-card { background: #fafafa; border: 1px solid #f2f2f8; border-radius: 16px; overflow: hidden; }
+  .camera-card-inner { padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  .circle-wrap { position: relative; width: 266px; height: 266px; border-radius: 50%; overflow: hidden; border: 3px solid #3b3a45; background: #000; flex-shrink: 0; transition: border-color .4s ease, border-width .4s ease; }
+  .circle-wrap.success { border-color: #108F50; border-width: 4px; }
+  .circle-wrap video, .circle-wrap img.photo-preview { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .flash-overlay { position: absolute; inset: 0; background: #fff; border-radius: 50%; opacity: 0; pointer-events: none; transition: opacity .05s ease; }
+  .flash-overlay.active { opacity: 1; }
+  .instructions-card { background: #fff; border: 1px solid #f2f2f8; border-radius: 16px; width: 320px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .instruction-row { display: flex; align-items: flex-start; gap: 12px; }
+  .instruction-row + .instruction-row { padding-top: 12px; border-top: 1px solid #f2f2f8; }
+  .instr-icon-wrap { width: 36px; height: 36px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .instr-icon-wrap .icon { font-size: 20px; color: #575768; font-variation-settings: 'FILL' 0, 'wght' 300; }
+  .instr-text { font-weight: 400; font-size: 13px; line-height: 18px; color: #575768; letter-spacing: .1px; }
+  .success-card-sm { background: #fff; border: 1px solid #f2f2f8; border-radius: 16px; width: 320px; padding: 16px; display: flex; align-items: flex-start; gap: 12px; }
+  .success-icon-wrap { width: 40px; height: 40px; flex-shrink: 0; background: #f1fff8; border: 1px solid #ace1c6; border-radius: 16px; display: flex; align-items: center; justify-content: center; }
+  .success-icon-wrap .icon { font-size: 20px; color: #108F50; font-variation-settings: 'FILL' 0, 'wght' 400; }
+  .success-text { font-weight: 400; font-size: 14px; line-height: 20px; color: #3b3a45; letter-spacing: .1px; }
+  .fw-btn-primary { text-align: center; height: 48px; background: #2A39D0; border-radius: 20px; display: flex; align-items: center; justify-content: center; padding: 12px 16px; transition: opacity .15s; }
+  .fw-btn-primary:hover { opacity: .9; }
+  .fw-btn-primary span { font-family: 'Open Sans', sans-serif; font-weight: 600; font-size: 16px; line-height: 24px; color: #fff; }
+  .btn-tomar { width: 265px; align-self: center; }
+  .bio-card .state-2 { display: none; }
+
+  /* Validando */
+  .loading-card { width: 705px; height: 703px; background: #fff; border: 1px solid #dee2e6; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .loading-inner { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 296px; text-align: center; }
+  .spinner { width: 48px; height: 48px; border: 3px solid #e1e1eb; border-top-color: #2A39D0; border-radius: 50%; animation: fwspin .8s linear infinite; flex-shrink: 0; }
+  @keyframes fwspin { to { transform: rotate(360deg); } }
+  .loading-title { font-weight: 600; font-size: 24px; line-height: 32px; color: #3b3a45; font-feature-settings: "lnum" 1, "tnum" 1; }
+  .loading-subtitle { font-weight: 400; font-size: 14px; line-height: 20px; color: #575768; letter-spacing: .1px; font-feature-settings: "lnum" 1, "tnum" 1; margin-top: 4px; }
+
+  /* Éxito */
+  .ok-card { width: 705px; height: 703px; background: #fff; border: 1px solid #dee2e6; border-radius: 12px; padding: 52px 24px 32px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .ok-inner { display: flex; flex-direction: column; align-items: center; gap: 32px; }
+  .ok-content { display: flex; flex-direction: column; align-items: center; gap: 52px; width: 400px; }
+  .avatar-img { width: 79px; height: 100px; flex-shrink: 0; display: block; }
+  .text-block { display: flex; flex-direction: column; gap: 4px; text-align: center; width: 100%; }
+  .success-title { font-weight: 600; font-size: 24px; line-height: 32px; color: #3b3a45; font-feature-settings: "lnum" 1, "tnum" 1; }
+  .success-subtitle { font-weight: 400; font-size: 14px; line-height: 20px; color: #575768; letter-spacing: .1px; font-feature-settings: "lnum" 1, "tnum" 1; }
+  .btn-continuar { width: 265px; }
+
+  @media (max-width: 480px) {
+    .bio-card { width: 100%; height: auto; padding: 24px 16px; }
+    .clave-card { width: 100%; padding: 24px 16px; }
+    .lt-card { width: 100%; height: auto; padding: 32px 16px; }
+    .lt-details { width: 100%; }
+    .btn-finalizar { width: 100%; }
+    .btn-generar { width: 100%; }
+    .btn-tomar { width: 100%; }
+    .instructions-card, .success-card-sm { width: 100%; }
+    .circle-wrap { width: 220px; height: 220px; }
+    .loading-card, .ok-card { width: 100%; height: auto; padding: 48px 16px; }
+    .loading-inner, .ok-content { width: 100%; }
+    .btn-continuar { width: 100%; }
+  }
+
+</style>
+</head>
+<body>
+<div class="dashboard">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar">
+    <div class="sb-header">
+      <div class="box">
+        <div class="logo">
+          <img class="l1" src="assets/svg/logo-1.svg" alt="" />
+          <img class="l2" src="assets/svg/logo-2.svg" alt="" />
+          <img class="l3" src="assets/svg/logo-3.svg" alt="FID by Lakaut" />
+        </div>
+      </div>
+    </div>
+    <div class="sb-content">
+      <nav class="sb-list">
+        <button class="menu-item"><img src="assets/svg/nav-inicio.svg" alt="" /><span>Inicio</span></button>
+        <button class="menu-item"><img src="assets/svg/nav-historial.svg" alt="" /><span>Historial</span></button>
+        <button class="menu-item active" onclick="go('certs')"><img src="assets/svg/nav-certificados.svg" alt="" /><span>Mis certificados</span></button>
+        <button class="menu-item"><img src="assets/svg/nav-plan.svg" alt="" /><span>Gestionar Plan</span></button>
+        <button class="menu-item"><img src="assets/svg/nav-firma.svg" alt="" /><span>Firma documentos</span></button>
+        <button class="menu-item"><img src="assets/svg/nav-ayuda.svg" alt="" /><span>Ayuda</span></button>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="content">
+    <!-- ══ HEADER APP ══ -->
+    <header class="header-app">
+      <div class="nav-bar">
+        <button class="btn-bell" aria-label="Notificaciones"><img src="assets/svg/bell.svg" alt="" /><span class="badge"></span></button>
+        <div class="divider-v"><img src="assets/svg/divider.svg" alt="" /></div>
+        <div class="user">
+          <div class="user-in">
+            <div class="avatar"><img src="assets/img/avatar-elena.png" alt="" /></div>
+            <div class="user-txt"><span class="user-name">Elena Fisher</span><span class="user-mail">Elena@odinds.com</span></div>
+          </div>
+          <button class="caret-btn" aria-label="Cuenta"><img src="assets/svg/caret-down.svg" alt="" /></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ══ PANTALLA 1 · MIS CERTIFICADOS ══ -->
+    <section class="screen active" id="screen-certs">
+      <div class="feed">
+        <div class="card-table">
+          <div class="ct-head">
+            <div class="ct-title"><img src="assets/svg/title-certificados.svg" alt="" /><p>Mis certificados</p></div>
+            <div class="switch-tab">
+              <div class="tab-item active">Vigentes</div>
+              <div class="tab-item">Revocados</div>
+              <div class="tab-item">Expirados</div>
+              <div class="tab-item">Rechazados</div>
+            </div>
+          </div>
+
+          <div class="certs">
+            <div class="cert-wrap">
+              <div class="cert">
+                <div class="cert-top">
+                  <div class="pill fisica">Persona Física</div>
+                  <div class="kebab-wrap">
+                    <button class="kebab" aria-label="Más opciones"><span class="rot"><img src="assets/svg/more.svg" alt="" /></span></button>
+                    <div class="menu"></div>
+                  </div>
+                </div>
+                <hr />
+                <div class="cert-rows">
+                  <div class="cert-row"><span>Nombre</span><span>María Perez</span></div>
+                  <div class="cert-row"><span>CUIL</span><span>78-6545454545-8</span></div>
+                  <div class="cert-row"><span>Nro de serie</span><span>3244geghth67787</span></div>
+                  <div class="cert-row"><span>Fecha de Vencimiento</span><span style="width:92px">06/11/2026</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="cert-wrap">
+              <div class="cert">
+                <div class="cert-top">
+                  <div class="pill juridica">Persona Jurídica</div>
+                  <div class="kebab-wrap">
+                    <button class="kebab" aria-label="Más opciones"><span class="rot"><img src="assets/svg/more.svg" alt="" /></span></button>
+                    <div class="menu"></div>
+                  </div>
+                </div>
+                <hr />
+                <div class="cert-rows">
+                  <div class="cert-row"><span>Razón Social</span><span>Anonima S.A</span></div>
+                  <div class="cert-row"><span>Cargo</span><span style="width:92px">Tesorera</span></div>
+                  <div class="cert-row"><span>Nro de serie</span><span>3244geghth67787</span></div>
+                  <div class="cert-row"><span>Fecha de Vencimiento</span><span style="width:92px">06/11/2026</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="side">
+          <div class="widget">
+            <div class="widget-in"><div class="w-container">
+              <div class="w-row">
+                <div class="w-icon">
+                  <div class="jur">
+                    <div class="rect"><img src="assets/svg/juridico-rect.svg" alt="" /></div>
+                    <div class="bar b1"></div><div class="bar b2"></div><div class="bar b3"></div><div class="bar b4"></div><div class="bar b5"></div>
+                    <div class="cf"><img src="assets/svg/carpeta-fill.svg" alt="" /></div>
+                    <div class="cs"><img src="assets/svg/carpeta-stroke.svg" alt="" /></div>
+                  </div>
+                </div>
+                <div class="w-text">
+                  <p class="w-title">Sumá un nuevo certificado Jurídico</p>
+                  <p class="w-desc">Obtené certificados adicionales para distintos usos o representaciones.</p>
+                </div>
+              </div>
+              <button class="btn-brand">Comprar Certificado Jurídico</button>
+            </div></div>
+          </div>
+
+          <div class="widget">
+            <div class="widget-in"><div class="w-container">
+              <div class="w-row">
+                <div class="w-icon tall"><div class="ind"><img src="assets/svg/individuos.svg" alt="" /></div></div>
+                <div class="w-text">
+                  <p class="w-title">Comprar certificado Persona Física</p>
+                  <p class="w-desc">Obtené certificados adicionales para Persona Física.</p>
+                </div>
+              </div>
+              <button class="btn-brand">Comprar Certificado Física</button>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ PANTALLA 2 · RENOVAR CERTIFICADO (pre-onboarding) ══ -->
+    <section class="screen" id="screen-renew">
+      <div class="feed2">
+        <div class="col">
+          <div class="card-metrics">
+            <div class="contenido">
+              <div class="grp">
+                <div class="grp-top">
+                  <img class="ill" src="assets/img/folder-renovar.png" alt="" />
+                  <div class="title-content">
+                    <p class="tc-title">Renovar certificado</p>
+                    <p class="tc-desc">Generá un nuevo certificado para seguir firmando tus documentos con validez legal. Recordá que el certificado anterior dejará de ser válido una vez que finalices el proceso.</p>
+                  </div>
+                </div>
+                <div class="need">
+                  <div class="li"><div class="av"><img src="assets/svg/step-face.svg" alt="" /></div><p>Vamos a escanear tu rostro para asegurar que sos vos.</p></div>
+                  <div class="li"><div class="av"><img src="assets/svg/step-shield.svg" alt="" /></div><p>Vas a crear la clave para firmar tus documentos de forma segura.</p></div>
+                </div>
+              </div>
+
+              <div class="checkbox checked" id="terms" role="checkbox" aria-checked="true" tabindex="0">
+                <div class="cb-box"><div class="in"><img src="assets/svg/check.svg" alt="" /></div></div>
+                <p class="cb-label">Confirmo que he leído, comprendido y acepto los <a href="#" onclick="event.stopPropagation(); return false;">términos y condiciones del acuerdo con suscriptores </a></p>
+              </div>
+            </div>
+
+            <div class="btns">
+              <button class="btn-lg primary" id="btnContinuar">Continuar</button>
+              <button class="btn-lg secondary" onclick="go('certs')">Volver a Mis Certificados</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ PANTALLA 3 · FLUJO DE VALIDACIÓN (biometría → validando → éxito), dentro del layout de la app ══ -->
+    <section class="screen" id="screen-flow">
+      <div class="feed2" style="align-items:flex-start">
+        <div class="flow-col">
+
+    <!-- 1 · Biometría -->
+    <div class="fw-step active" id="step-bio">
+      <div class="bio-card">
+        <div>
+          <h2 class="bio-title">Sacá una foto de tu rostro</h2>
+          <p class="bio-subtitle">Vamos a confirmar que sos la misma persona que figura en tu documento.</p>
+        </div>
+        <div class="camera-card">
+          <div class="camera-card-inner">
+            <div class="circle-wrap" id="circleWrap">
+              <video id="cameraVideo" autoplay playsinline muted></video>
+              <img id="photoPreview" class="photo-preview" style="display:none;" alt="Foto tomada" />
+              <canvas id="photoCanvas" style="display:none;"></canvas>
+              <div class="flash-overlay" id="flashOverlay"></div>
+            </div>
+            <div class="instructions-card state-1" id="state1Info">
+              <div class="instruction-row">
+                <div class="instr-icon-wrap"><span class="icon">ar_on_you</span></div>
+                <p class="instr-text">Ubica tu cara en el círculo, y presiona en tomar foto</p>
+              </div>
+              <div class="instruction-row">
+                <div class="instr-icon-wrap"><span class="icon">eyeglasses</span></div>
+                <p class="instr-text">Evitá elementos que tapen tu cara o hagan sombra. Ej. anteojos o sombreros.</p>
+              </div>
+            </div>
+            <div class="success-card-sm state-2" id="state2Info">
+              <div class="success-icon-wrap"><span class="icon">check</span></div>
+              <p class="success-text">Foto tomada exitosamente.</p>
+            </div>
+          </div>
+        </div>
+        <button class="fw-btn-primary btn-tomar state-1" id="btnTomar" onclick="tomarFoto()"><span>Tomar foto</span></button>
+      </div>
+    </div>
+
+    <!-- 2 · Validando identidad -->
+    <div class="fw-step" id="step-validando">
+      <div class="loading-card">
+        <div class="loading-inner">
+          <div class="spinner"></div>
+          <div>
+            <p class="loading-title">Estamos validando tu identidad</p>
+            <p class="loading-subtitle">Aguardá unos segundos mientras verificamos tus datos biométricos.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 · Validación exitosa -->
+    <div class="fw-step" id="step-exito">
+      <div class="ok-card">
+        <div class="ok-inner">
+          <div class="ok-content">
+            <img class="avatar-img" src="assets/img/avatar-identity.png" alt="" width="79" height="100" />
+            <div class="text-block">
+              <p class="success-title">Validamos tu identidad</p>
+              <p class="success-subtitle">Tus datos están correctos. Ya podés continuar con el proceso.</p>
+            </div>
+          </div>
+          <button class="fw-btn-primary btn-continuar" onclick="showStep('clave')"><span>Continuar</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 · Clave de firma -->
+    <div class="fw-step" id="step-clave">
+      <div class="clave-card">
+        <div class="cl-title-section">
+          <h2 class="cl-title">Creá tu clave de firma</h2>
+          <p class="cl-subtitle">La vas a usar siempre que necesites firmar un documento y <strong>esta asociada a tu certificado digital.</strong></p>
+        </div>
+
+        <div class="warning-banner">
+          <span class="icon warning-icon">info</span>
+          <p class="warning-text">Por seguridad, <strong>esta clave no se puede recuperar</strong>. Si la perdés o la olvidás, vas a tener que emitir un nuevo certificado.</p>
+        </div>
+
+        <div class="form-fields">
+          <div class="field-group">
+            <label class="field-label" for="pw1">Clave de firma</label>
+            <div class="pass-input-wrap" id="wrap1">
+              <input id="pw1" type="password" placeholder="Ingresa tu contraseña" autocomplete="new-password" />
+              <button class="eye-btn" type="button" onclick="toggleEye('pw1','eye1')" aria-label="Mostrar/ocultar"><span class="icon" id="eye1">visibility_off</span></button>
+            </div>
+            <p class="field-helper">Tu clave debe contener:</p>
+            <div class="pw-reqs">
+              <div class="pw-req" id="req-len"><img src="assets/svg/dot-outline.svg" alt="" /><span>Entre 8 y 20 caracteres.</span></div>
+              <div class="pw-req" id="req-case"><img src="assets/svg/dot-outline.svg" alt="" /><span>Al menos una mayúscula y una minúscula.</span></div>
+              <div class="pw-req" id="req-sym"><img src="assets/svg/dot-outline.svg" alt="" /><span>Un número o un símbolo (ej. ! o *).</span></div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="pw2">Confirmar clave de firma</label>
+            <div class="pass-input-wrap" id="wrap2">
+              <input id="pw2" type="password" placeholder="Repetí tu clave..." autocomplete="new-password" />
+              <button class="eye-btn" type="button" onclick="toggleEye('pw2','eye2')" aria-label="Mostrar/ocultar"><span class="icon" id="eye2">visibility_off</span></button>
+            </div>
+            <p class="field-error" id="error-match"><span class="icon">error</span>Las claves no coinciden</p>
+            <p class="field-success" id="success-match"><img src="assets/svg/check-req.svg" alt="" />Las claves coinciden</p>
+          </div>
+
+          <div class="btn-wrap">
+            <button class="fw-btn-primary btn-generar" id="btn-clave" disabled onclick="generar()"><span>Generar certificado</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 · Generando certificado -->
+    <div class="fw-step" id="step-generando">
+      <div class="loading-card">
+        <div class="loading-inner">
+          <div class="spinner"></div>
+          <div>
+            <p class="loading-title">Estamos generando tu certificado</p>
+            <p class="loading-subtitle">Aguardá unos segundos mientras guardamos tus datos.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6 · Certificado listo -->
+    <div class="fw-step" id="step-listo">
+      <div class="lt-card">
+        <div class="lt-content">
+          <img class="lt-icon" src="assets/img/cert-check-icon.png" alt="" />
+          <div class="lt-title-block">
+            <h2 class="lt-title">Certificado renovado</h2>
+            <p class="lt-subtitle">Tu nuevo certificado digital ya está habilitado para firmar.<br>El anterior dejó de ser válido.</p>
+          </div>
+        </div>
+        <div class="lt-details">
+          <div class="lt-row"><span class="lt-label">Nombre</span><span class="lt-value">Elena Fisher</span></div>
+          <div class="lt-row"><span class="lt-label">CUIL</span><span class="lt-value">20-12345678-2</span></div>
+          <div class="lt-row"><span class="lt-label">CUIL de la empresa</span><span class="lt-value">30-12345678-1</span></div>
+          <div class="lt-row"><span class="lt-label">Razón social</span><span class="lt-value">Anonima S.A</span></div>
+          <div class="lt-row"><span class="lt-label">Cargo</span><span class="lt-value">Tesorera</span></div>
+          <div class="lt-row"><span class="lt-label">Correo</span><span class="lt-value">Elena@odinds.com</span></div>
+          <div class="lt-row"><span class="lt-label">N° de solicitud</span><span class="lt-value">10000555</span></div>
+          <div class="lt-row"><span class="lt-label">Fecha de vencimiento</span><span class="lt-value">03-11-2027</span></div>
+          <div class="lt-row"><span class="lt-label">N° de serie</span><span class="lt-value">3244geghth67787hhyh6</span></div>
+          <div class="lt-row"><span class="lt-label">Almacenamiento</span><span class="lt-value">Nube</span></div>
+          <div class="lt-row"><span class="lt-label">Autoridad (CA)</span><span class="lt-value">AC2-Lakaut</span></div>
+          <div class="lt-row"><span class="lt-label">Pin de revocación</span><span class="lt-value">3244geghth67787hhyh63244geg</span></div>
+        </div>
+        <button class="fw-btn-primary btn-finalizar" onclick="finishFlow()"><span>Ir a Mis certificados</span></button>
+      </div>
+    </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+
+
+<script>
+  // ── Navegación entre pantallas ──
+  function go(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+    if (name !== 'flow' && typeof resetFlow === 'function') resetFlow();
+    closeMenus();
+    window.scrollTo(0, 0);
+  }
+
+  // ── Menú de tres puntos ──
+  const ITEMS = [
+    { icon: 'menu-consultar', label: 'Consultar detalles' },
+    { icon: 'menu-pin',       label: 'PIN de revocación' },
+    { icon: 'menu-revocar',   label: 'Revocar certificado' },
+    { icon: 'menu-renovar',   label: 'Renovar certificado', action: 'renew' }
+  ];
+  document.querySelectorAll('.menu').forEach(m => {
+    m.innerHTML = ITEMS.map(i =>
+      `<button class="menu-opt" data-action="${i.action || ''}"><span class="av"><img src="assets/svg/${i.icon}.svg" alt="" /></span><p>${i.label}</p></button>`
+    ).join('');
+  });
+  function closeMenus() {
+    document.querySelectorAll('.menu.open').forEach(m => m.classList.remove('open'));
+    document.querySelectorAll('.kebab.open').forEach(k => k.classList.remove('open'));
+  }
+  document.querySelectorAll('.kebab').forEach(k => k.addEventListener('click', e => {
+    e.stopPropagation();
+    const menu = k.parentElement.querySelector('.menu');
+    const wasOpen = menu.classList.contains('open');
+    closeMenus();
+    if (!wasOpen) { menu.classList.add('open'); k.classList.add('open'); }
+  }));
+  document.addEventListener('click', closeMenus);
+  document.querySelectorAll('.menu-opt').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    if (b.dataset.action === 'renew') go('renew'); else closeMenus();
+  }));
+
+  // ── Checkbox de términos: habilita / deshabilita Continuar ──
+  const terms = document.getElementById('terms');
+  const btnContinuar = document.getElementById('btnContinuar');
+  function toggleTerms() {
+    const on = terms.classList.toggle('checked');
+    terms.setAttribute('aria-checked', on);
+    btnContinuar.disabled = !on;
+  }
+  terms.addEventListener('click', toggleTerms);
+  terms.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleTerms(); } });
+
+  // ══ Flujo de validación de identidad (embebido en la pantalla) ══
+  const video    = document.getElementById('cameraVideo');
+  const canvas   = document.getElementById('photoCanvas');
+  const preview  = document.getElementById('photoPreview');
+  const circle   = document.getElementById('circleWrap');
+  const flash    = document.getElementById('flashOverlay');
+  let stream = null, timers = [];
+
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+  function showStep(name) {
+    document.querySelectorAll('.fw-step').forEach(el => el.classList.remove('active'));
+    document.getElementById('step-' + name).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  async function initCamera() {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+      video.srcObject = stream;
+    } catch (e) {
+      video.style.background = '#1a1a2e';   // sin permisos / sin cámara: placeholder
+    }
+  }
+  function stopCamera() {
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  }
+
+  function cambiarEstado(n) {
+    document.querySelectorAll('.state-1').forEach(el => el.style.setProperty('display', n === 1 ? (el.tagName === 'BUTTON' ? 'flex' : 'block') : 'none', 'important'));
+    document.querySelectorAll('.state-2').forEach(el => el.style.setProperty('display', n === 2 ? 'flex' : 'none', 'important'));
+  }
+
+
+  // ── Paso 0: clave de firma (validaciones del prototipo original) ──
+  const pw1 = document.getElementById('pw1'), pw2 = document.getElementById('pw2');
+  const wrap2 = document.getElementById('wrap2'), errorMsg = document.getElementById('error-match');
+  const successMsg = document.getElementById('success-match'), btnClave = document.getElementById('btn-clave');
+  const reqs = {
+    len:  { el: document.getElementById('req-len'),  test: v => v.length >= 8 && v.length <= 20 },
+    case: { el: document.getElementById('req-case'), test: v => /[A-Z]/.test(v) && /[a-z]/.test(v) },
+    sym:  { el: document.getElementById('req-sym'),  test: v => /[\d\W]/.test(v) }
+  };
+  function checkReqs(val) {
+    let allOk = true;
+    for (const r of Object.values(reqs)) {
+      const ok = r.test(val);
+      r.el.querySelector('img').src = ok ? 'assets/svg/check-req.svg' : 'assets/svg/dot-outline.svg';
+      if (!ok) allOk = false;
+    }
+    return allOk;
+  }
+  function updateClave() {
+    const v1 = pw1.value, v2 = pw2.value;
+    const allReqs = checkReqs(v1);
+    const hasError = v2.length > 0 && v1 !== v2;
+    const matches = v1 && v2 && v1 === v2;
+    wrap2.classList.toggle('error', hasError);
+    errorMsg.classList.toggle('visible', hasError);
+    successMsg.classList.toggle('visible', !!matches);
+    btnClave.disabled = !(allReqs && matches);
+  }
+  pw1.addEventListener('input', updateClave);
+  pw2.addEventListener('input', updateClave);
+  function toggleEye(inputId, iconId) {
+    const input = document.getElementById(inputId), icon = document.getElementById(iconId);
+    input.type = input.type === 'password' ? 'text' : 'password';
+    icon.textContent = input.type === 'text' ? 'visibility' : 'visibility_off';
+  }
+  function resetClave() {
+    pw1.value = ''; pw2.value = '';
+    pw1.type = 'password'; pw2.type = 'password';
+    document.getElementById('eye1').textContent = 'visibility_off';
+    document.getElementById('eye2').textContent = 'visibility_off';
+    updateClave();
+  }
+  function generar() {               // Generar certificado: 3 s generando → certificado listo
+    if (btnClave.disabled) return;
+    showStep('generando');
+    later(() => showStep('listo'), 3000);
+  }
+
+  function resetFlow() {
+    clearTimers(); stopCamera();
+    preview.style.display = 'none';
+    video.style.display = 'block';
+    video.style.background = '';
+    circle.classList.remove('success');
+    cambiarEstado(1);
+    resetClave();
+    showStep('bio');
+  }
+
+  function openFlow() {               // Continuar en la pre-onboarding: la card se reemplaza por la biometría
+    resetFlow();
+    go('flow');
+    initCamera();
+  }
+  function finishFlow() {             // Ir a Mis certificados desde el certificado renovado
+    go('certs');
+  }
+
+  function tomarFoto() {
+    canvas.width  = video.videoWidth  || 266;
+    canvas.height = video.videoHeight || 266;
+    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    flash.classList.add('active');
+    later(() => flash.classList.remove('active'), 150);
+
+    preview.src = canvas.toDataURL('image/jpeg', 0.92);
+    preview.style.display = 'block';
+    video.style.display = 'none';
+    stopCamera();
+    circle.classList.add('success');
+
+    later(() => cambiarEstado(2), 200);
+    later(() => showStep('validando'), 2000);            // foto OK → validando
+    later(() => showStep('exito'), 2000 + 3000);         // 3 s después → Validamos tu identidad
+  }
+
+  btnContinuar.addEventListener('click', openFlow);
+</script>
+</body>
+</html>
